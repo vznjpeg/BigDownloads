@@ -19,6 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const progressFiles = document.getElementById('progressFiles');
   const progressETA = document.getElementById('progressETA');
   const progressErrors = document.getElementById('progressErrors');
+  const refreshBtn = document.getElementById('refreshBtn');
 
   let allFiles = [];
   let activeFilter = 'all';
@@ -27,6 +28,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Start scanning
   scanPage();
+
+  // Refresh button
+  refreshBtn.addEventListener('click', () => {
+    // Reset state
+    allFiles = [];
+    activeFilter = 'all';
+    searchQuery = '';
+    searchInput.value = '';
+
+    // Show scanning spinner
+    scanningState.hidden = false;
+    emptyState.hidden = true;
+    filterBar.hidden = true;
+    fileList.hidden = true;
+    actionBar.hidden = true;
+    progressSection.hidden = true;
+    fileCountBadge.textContent = '0 files';
+
+    // Spin the refresh icon
+    refreshBtn.classList.add('spinning');
+
+    scanPage().finally(() => {
+      refreshBtn.classList.remove('spinning');
+    });
+  });
 
   async function scanPage() {
     try {
@@ -115,6 +141,33 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'svg', 'ico', 'tiff', 'tif'];
+
+  function isImageFile(file) {
+    return IMAGE_EXTENSIONS.includes(file.extension.toLowerCase());
+  }
+
+  function buildThumbnail(file) {
+    if (isImageFile(file)) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'file-thumb';
+      const img = document.createElement('img');
+      img.src = file.url;
+      img.alt = file.filename;
+      img.loading = 'lazy';
+      img.onerror = () => {
+        // Replace with fallback on load failure
+        wrapper.innerHTML = `<div class="thumb-fallback">${file.extension.slice(0, 4)}</div>`;
+      };
+      wrapper.appendChild(img);
+      return wrapper;
+    }
+    const icon = document.createElement('div');
+    icon.className = `file-icon ${file.category}`;
+    icon.textContent = file.extension.slice(0, 4);
+    return icon;
+  }
+
   function renderFileList() {
     const filtered = getFilteredFiles();
     fileList.innerHTML = '';
@@ -124,19 +177,28 @@ document.addEventListener('DOMContentLoaded', () => {
       item.className = `file-item${file._selected ? ' selected' : ''}`;
       item.dataset.index = allFiles.indexOf(file);
 
-      item.innerHTML = `
-        <input type="checkbox" ${file._selected ? 'checked' : ''}>
-        <div class="file-icon ${file.category}">${file.extension.slice(0, 4)}</div>
-        <div class="file-info">
-          <div class="file-name" title="${escapeHtml(file.filename)}">${escapeHtml(file.filename)}</div>
-          <div class="file-meta">
-            <span class="file-ext">.${file.extension}</span>
-            <span class="file-source">${file.source}</span>
-          </div>
+      // Build checkbox
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = !!file._selected;
+
+      // Build thumbnail or icon
+      const visual = buildThumbnail(file);
+
+      // Build info
+      const info = document.createElement('div');
+      info.className = 'file-info';
+      info.innerHTML = `
+        <div class="file-name" title="${escapeHtml(file.filename)}">${escapeHtml(file.filename)}</div>
+        <div class="file-meta">
+          <span class="file-ext">.${file.extension}</span>
+          <span class="file-source">${file.source}</span>
         </div>
       `;
 
-      const checkbox = item.querySelector('input[type="checkbox"]');
+      item.appendChild(checkbox);
+      item.appendChild(visual);
+      item.appendChild(info);
 
       item.addEventListener('click', (e) => {
         if (e.target === checkbox) return;
