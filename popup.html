@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BigDownloads</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L12 16M12 16L7 11M12 16L17 11" stroke="#4F8CFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M4 18H20V20C20 21.1 19.1 22 18 22H6C4.9 22 4 21.1 4 20V18Z" fill="#4F8CFF" opacity="0.2"/>
+          <path d="M4 18H20" stroke="#4F8CFF" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <h1>BigDownloads</h1>
+      </div>
+      <span class="badge" id="fileCount">0 files</span>
+    </header>
+
+    <!-- Scanning state -->
+    <div id="scanningState" class="state scanning-state">
+      <div class="spinner"></div>
+      <p>Scanning page for downloadable files...</p>
+    </div>
+
+    <!-- Empty state -->
+    <div id="emptyState" class="state empty-state" hidden>
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" opacity="0.4">
+        <path d="M9 12H15M12 9V15" stroke="#888" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="12" cy="12" r="10" stroke="#888" stroke-width="2"/>
+      </svg>
+      <p>No downloadable files found on this page.</p>
+    </div>
+
+    <!-- Filter bar -->
+    <div id="filterBar" class="filter-bar" hidden>
+      <div class="filter-chips" id="filterChips"></div>
+      <div class="search-box">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+          <circle cx="11" cy="11" r="7" stroke="#999" stroke-width="2"/>
+          <path d="M16 16L21 21" stroke="#999" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <input type="text" id="searchInput" placeholder="Filter files...">
+      </div>
+    </div>
+
+    <!-- File list -->
+    <div id="fileList" class="file-list" hidden></div>
+
+    <!-- Progress section -->
+    <div id="progressSection" class="progress-section" hidden>
+      <div class="progress-header">
+        <span id="progressLabel">Downloading...</span>
+        <span id="progressPercent">0%</span>
+      </div>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="progressBar"></div>
+      </div>
+      <div class="progress-details">
+        <span id="progressFiles">0 / 0 files</span>
+        <span id="progressETA"></span>
+      </div>
+      <div id="progressErrors" class="progress-errors" hidden></div>
+    </div>
+
+    <!-- Action bar -->
+    <div id="actionBar" class="action-bar" hidden>
+      <div class="action-left">
+        <label class="select-all-label">
+          <input type="checkbox" id="selectAll">
+          <span>Select all</span>
+        </label>
+        <span class="selected-count" id="selectedCount">0 selected</span>
+      </div>
+      <div class="action-right">
+        <button class="btn btn-secondary" id="downloadSelected" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3V16M12 16L7 11M12 16L17 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 18H20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          Download
+        </button>
+        <button class="btn btn-primary" id="downloadZip" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="2"/>
+            <path d="M9 3V21M9 7H12M9 11H12M9 15H12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          ZIP All
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
